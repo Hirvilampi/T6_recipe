@@ -1,28 +1,28 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, Button, 
-  ActivityIndicator, TextInput, FlatList } from 'react-native';
+import { StyleSheet, Text, View, Button, SafeAreaView,
+  ActivityIndicator, TextInput, FlatList, Image } from 'react-native';
 import { useState } from 'react';
 
-export default function App() {
+export default function Harjoitus() {
   const [keyword, setKeyword] = useState('');
   const [repositories, setRepositories] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const handleFetch = () => {
     setLoading(true);
-    fetch(`https://api.github.com/search/repositories?q=${keyword}`)
+    fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${keyword}`)
     .then(response => {
       if (!response.ok)
         throw new Error("Error in fetch:"+response.statusText);
       return response.json()
     })
-    .then(data => setRepositories(data.item))
+    .then(data => setRepositories(data.meals))
     .catch(err => console.error(err))
     .finally(() => setLoading(false));
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <TextInput
          style={{fontSize: 18, width: 200}}
          placeholder='keyword'
@@ -34,20 +34,22 @@ export default function App() {
       {loading && <ActivityIndicator size="large" />}
 
       <FlatList 
-      style={{margin: "3%"}}
+      style={{paddingTop: "8%", paddingRight: "10%", paddingLeft: "10%",}}
         data={repositories}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.idMeal}
         renderItem={({item}) => 
           <View>
             <Text style={{fontSize:18, fontWeight: "bold"}}>
-              {item.full_name}
+              {item.strMeal}
             </Text>
-            <Text style={{fontsize:16}}>
-              {item.description}
-            </Text>
+            <Image 
+              style={{width:100, height: 100}}
+              source={{uri: item.strMealThumb}}
+            />
+            <View style={styles.line} />
           </View>}
       />
-    </View>
+    </SafeAreaView>
 
   );
 }
@@ -58,5 +60,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+
+  },
+  line: {
+    height: 1,
+    width: '100%',
+    backgroundColor: 'grey',
+    paddinTop: 2,
   },
 });
